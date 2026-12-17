@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>For My Pakhi — Rest, Bloom & Hugs 🤍</title>
+  <style>
+    :root {
+      --bg-top: #121520;
+      --bg-mid: #1a1f2e;
+      --card-bg: rgba(255, 255, 255, 0.055);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f5f2eb;
+      --text-soft: #cfc9be;
+      --accent-gold: #f3d299;
+      --accent-pink: #f6b8c8;
+      --accent-mint: #b8e3d6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 10%, #262b40 0%, var(--bg-mid) 45%, var(--bg-top) 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 60px;
+      position: relative;
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(243, 210, 153, 0.85) 0%, rgba(243, 210, 153, 0) 70%);
+      animation: floatUp linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.6); opacity: 0; }
+      20% { opacity: 0.7; }
+      80% { opacity: 0.5; }
+      100% { transform: translateY(-10vh) scale(1.1); opacity: 0; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .sound-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--accent-gold);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    /* =========================================
+       3D INTERACTIVE WEBGL LILY CARD
+       ========================================= */
+    .lily-card-3d {
+      width: 100%;
+      background: rgba(8, 6, 12, 0.75);
+      border: 1px solid rgba(246, 184, 200, 0.28);
+      border-radius: 26px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .lily-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      touch-action: none;
+      background: #000;
+    }
+
+    #gl {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .lily-intro {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(24, 10, 18, 0.82) 0%, rgba(0, 0, 0, 0.94) 100%);
+      color: rgba(255, 232, 238, 0.95);
+      transition: opacity 1.1s ease, visibility 1.1s ease;
+      cursor: pointer;
+      text-align: center;
+      padding: 20px;
+    }
+    .lily-intro.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .lily-intro .l-title {
+      font-family: Georgia, serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      text-shadow: 0 0 20px rgba(255, 130, 170, 0.6);
+    }
+    .lily-intro .l-hint {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.98); }
+      50% { opacity: 0.9; transform: scale(1.02); }
+    }
+
+    .lily-controls {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 4;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .lily-controls.show { opacity: 1; }
+
+    .l-pill {
+      pointer-events: auto;
+      background: rgba(18, 12, 18, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 220, 230, 0.22);
+      color: rgba(255, 238, 244, 0.92);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .l-pill:active { transform: scale(0.94); }
+
+    .lily-hint-bar {
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.03);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .header-text { text-align: center; }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+      opacity: 0.9;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--text-soft);
+      margin-top: 6px;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 22px 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .letter-text p {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 13px;
+    }
+    .letter-text p:last-child { margin-bottom: 0; }
+
+    .highlight { color: var(--accent-pink); font-weight: 600; }
+    .gold { color: var(--accent-gold); font-weight: 600; }
+
+    .section-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.32rem;
+      color: var(--accent-gold);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .care-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+    .care-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .care-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 500;
+      font-size: 0.93rem;
+      color: var(--text-main);
+    }
+    .care-header span.left { display: flex; align-items: center; gap: 10px; }
+    .care-body {
+      max-height: 0;
+      overflow: hidden;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      transition: max-height 0.35s ease, margin-top 0.35s ease;
+    }
+    .care-item.active .care-body { max-height: 150px; margin-top: 10px; }
+    .care-item.active {
+      border-color: rgba(184, 227, 214, 0.4);
+      background: rgba(184, 227, 214, 0.06);
+    }
+
+    .hug-box { text-align: center; }
+
+    .hug-btn {
+      background: linear-gradient(135deg, #f6b8c8 0%, #f3d299 100%);
+      color: #1a1d2b;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.96rem;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(246, 184, 200, 0.32);
+      transition: transform 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hug-btn:active { transform: scale(0.96); }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: rgba(207, 201, 190, 0.65);
+      margin-top: 4px;
+    }
+
+    /* =========================================
+       NEW PAGE: TEDDY HUG ROOM
+       ========================================= */
+    .hug-page {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 10%, #2a243d 0%, #171a29 55%, #0e101a 100%);
+      overflow-y: auto;
+      padding: 20px 16px 60px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(30px) scale(0.98);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hug-page.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .hug-page-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .hug-topbar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .hug-counter {
+      font-size: 0.82rem;
+      color: var(--accent-gold);
+      background: rgba(243, 210, 153, 0.1);
+      border: 1px solid rgba(243, 210, 153, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .hug-page-header { text-align: center; padding: 4px 8px; }
+    .hug-page-header h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.75rem;
+      color: var(--accent-pink);
+      margin-bottom: 6px;
+    }
+    .hug-page-header p { font-size: 0.9rem; color: var(--text-soft); }
+
+    .teddy-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .teddy-card {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 16px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+    .teddy-card:active { transform: scale(0.96); }
+    .teddy-card .t-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      margin-top: 8px;
+      line-height: 1.3;
+    }
+    .teddy-card .t-sub {
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+    .teddy-card .t-body {
+      transform-origin: 60px 60px;
+      animation: teddyIdle 3.2s ease-in-out infinite;
+    }
+    @keyframes teddyIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    /* HUG MODAL */
+    .hug-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(10, 12, 20, 0.88);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .hug-modal.show { opacity: 1; pointer-events: auto; }
+    .hug-modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(160deg, #252842 0%, #1a1c2e 100%);
+      border: 1px solid rgba(246, 184, 200, 0.35);
+      border-radius: 28px;
+      padding: 26px 22px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transform: scale(0.85);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hug-modal.show .hug-modal-card { transform: scale(1); }
+    .modal-stage {
+      height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .modal-stage svg { width: 170px; height: 160px; overflow: visible; }
+
+    .hugging .pair-left {
+      transform-origin: 60px 80px;
+      animation: leanRight 1.3s ease-in-out infinite alternate;
+    }
+    .hugging .pair-right {
+      transform-origin: 100px 80px;
+      animation: leanLeft 1.3s ease-in-out infinite alternate;
+    }
+    @keyframes leanRight {
+      0% { transform: translateX(-8px) rotate(-6deg); }
+      100% { transform: translateX(7px) rotate(6deg); }
+    }
+    @keyframes leanLeft {
+      0% { transform: translateX(8px) rotate(6deg); }
+      100% { transform: translateX(-7px) rotate(-6deg); }
+    }
+    .hugging .arm-wrap {
+      transform-origin: center;
+      animation: armSqueeze 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes armSqueeze {
+      0% { transform: scaleX(0.9) rotate(0deg); }
+      100% { transform: scaleX(1.12) rotate(-5deg); }
+    }
+    .hugging .pat-hand {
+      transform-origin: 95px 72px;
+      animation: patBack 0.7s ease-in-out infinite alternate;
+    }
+    @keyframes patBack {
+      0% { transform: translateY(-4px) rotate(-6deg); }
+      100% { transform: translateY(4px) rotate(6deg); }
+    }
+    .hugging .rock-both {
+      transform-origin: 80px 130px;
+      animation: rockSide 1.8s ease-in-out infinite;
+    }
+    @keyframes rockSide {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .hugging .bounce-hug {
+      transform-origin: 80px 130px;
+      animation: bounceJoy 0.85s ease-in-out infinite;
+    }
+    @keyframes bounceJoy {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.04); }
+    }
+
+    .hug-modal-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.38rem;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+    .hug-modal-msg {
+      font-size: 0.94rem;
+      color: var(--text-main);
+      margin-bottom: 18px;
+      line-height: 1.65;
+    }
+    .modal-close-btn {
+      background: linear-gradient(135deg, #f6b8c8 0%, #f3d299 100%);
+      color: #1a1d2b;
+      border: none;
+      padding: 11px 26px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .heart-burst {
+      position: fixed;
+      font-size: 1.3rem;
+      pointer-events: none;
+      z-index: 100;
+      animation: flyHeart 1.8s ease-out forwards;
+    }
+    @keyframes flyHeart {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.25); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <!-- MAIN PAGE -->
+  <div class="container">
+    <button class="sound-btn" id="soundToggle" onclick="toggleCalmAudio()">
+      <span id="soundIcon">🔈</span>
+      <span id="soundLabel">Tap for soft soothing sound</span>
+    </button>
+
+    <!-- 3D INTERACTIVE WEBGL LILY -->
+    <div class="lily-card-3d">
+      <div class="lily-canvas-wrap" id="lilyWrap">
+        <canvas id="gl"></canvas>
+
+        <div class="lily-intro" id="lilyIntro">
+          <div class="l-title">Tap to let it bloom for you, Pakhi</div>
+          <div class="l-hint">Drag to rotate · Pinch to zoom · Change colors</div>
+        </div>
+
+        <div class="lily-controls" id="lilyControls">
+          <button class="l-pill" id="themeBtn">Color: Crimson</button>
+          <button class="l-pill" id="saveBtn">Save Photo</button>
+        </div>
+      </div>
+      <div class="lily-hint-bar">
+        Drag to rotate · Pinch to zoom · Tap <b>Color</b> to switch Crimson / Moonlit / Blush
+      </div>
+    </div>
+
+    <div class="header-text">
+      <div class="eyebrow">A Little Warmth For Tonight</div>
+      <h1>Rest Well, Amar Pakhi 🤍</h1>
+      <p class="subtitle">Just a quiet corner of care for my Puttu, Moyna pakhi &amp; Moon</p>
+    </div>
+
+    <!-- Heartfelt Letter Card -->
+    <div class="card letter-text">
+      <p>
+        <span class="highlight">Puttu Pakhi…</span> 🥺💗
+      </p>
+      <p>
+        aaj tomar tummy ta ektu bhari lagche, ar shorir-tao khub klanto. I wish, ei muhurte tomar pashe thakte partam, ektu mathay haat buliye diye boltam, onek jotno nite partam.. 🫂
+      </p>
+      <p>
+        Hoyto nijer haate tomar jotno newar sujog amar nei, kintu <span class="gold">Puttusss</span> babur amar duaa ar valobasa sob somoy ache..💕
+      </p>
+      <p>
+        Comfortable hoye balishe matha rekho, sundor kore ghumu koro puttu pakhi.. 🌷
+      </p>
+      <p>
+        Mone rekho, dur thekeo keu ekjon sobsomoy tomar susthota ar oi mishti hashi-ta fire pawar opekkhay ache.
+      </p>
+      <p>
+        Sending you a big, warm hug and a little forehead kiss. Get well soon, amar <span class="highlight">Pakhi</span>. 🌙💋
+      </p>
+    </div>
+
+    <!-- Gentle Care Tips -->
+    <div class="card">
+      <div class="section-title">Chotto Kichu Aram-er Tips (Tap Kore Dekho)</div>
+      <div class="care-grid">
+        <div class="care-item" onclick="toggleCare(this)">
+          <div class="care-header">
+            <span class="left">🍵 Ektu Gorom Jol ba Herbal Tea</span>
+            <span>+</span>
+          </div>
+          <div class="care-body">
+            Alpo alpo kore halka gorom jol, ada (ginger) cha, ba jeera-saunf bhejano jol khele pet-er bhari bhab ar gas onekta kome jabe.
+          </div>
+        </div>
+
+        <div class="care-item" onclick="toggleCare(this)">
+          <div class="care-header">
+            <span class="left">🥣 Khub Halka Kichu Khabar</span>
+            <span>+</span>
+          </div>
+          <div class="care-body">
+            Khide pele moong dal-er patla khichuri, tok doi (curd), ba ekta paka kola/papaya khete paro—egulo pet-e ekdom chap debe na ar energy-o phiriye anbe.
+          </div>
+        </div>
+
+        <div class="care-item" onclick="toggleCare(this)">
+          <div class="care-header">
+            <span class="left">🛌 Bam Pashe Phire Shuye Thaka</span>
+            <span>+</span>
+          </div>
+          <div class="care-body">
+            Left side-e phire aram kore shuye thakle digestion shohoj hoy ar bloating-er oshosti-ta druto shanto hoy. Phone-ta pashe rekhe chokh bondho koro.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Hug Card -->
+    <div class="card hug-box">
+      <p style="font-size: 0.9rem; color: var(--text-soft); margin-bottom: 14px;">
+        Jodi eka lage ba ektu warmth dorkar hoy, niche tap koro—tomar jonno onek rokom teddy hug ready ache:
+      </p>
+      <button class="hug-btn" onclick="openHugPage()">
+        <span>Tap to Receive Hug</span> <span>🧸🤍</span>
+      </button>
+    </div>
+
+    <div class="footer-note">
+      Take it slow tonight, amar Moon. Get well soon. 🌸<br>
+      <span style="font-size: 0.72rem; opacity: 0.7;">This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.</span>
+    </div>
+  </div>
+
+  <!-- NEW PAGE: TEDDY HUG ROOM -->
+  <div class="hug-page" id="hugPage">
+    <div class="hug-page-inner">
+      <div class="hug-topbar">
+        <button class="back-btn" onclick="closeHugPage()">← Back</button>
+        <div class="hug-counter" id="hugCounter">Hugs received: 0 🤍</div>
+      </div>
+
+      <div class="hug-page-header">
+        <h2>Teddy Hug Room 🧸</h2>
+        <p>Jeta ichhe tap koro, amar Pakhi—protek-ta teddy tomar jonno ekta alada ador-er hug niye boshe ache.</p>
+      </div>
+
+      <div class="teddy-grid" id="teddyGrid"></div>
+    </div>
+  </div>
+
+  <!-- HUG ANIMATION POPUP MODAL -->
+  <div class="hug-modal" id="hugModal" onclick="closeModal()">
+    <div class="hug-modal-card" onclick="event.stopPropagation()">
+      <div class="modal-stage hugging" id="modalStage"></div>
+      <div class="hug-modal-title" id="modalTitle"></div>
+      <div class="hug-modal-msg" id="modalMsg"></div>
+      <button class="modal-close-btn" onclick="closeModal()">Hold It Tight 🤍</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================
+    // 1. 3D WEBGL LILY ENGINE
+    // =========================================
+    (function initLily() {
+      const TAU = Math.PI * 2;
+      const wrap = document.getElementById('lilyWrap');
+      const cv = document.getElementById('gl');
+      const gl = cv.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+      if (!gl) return;
+
+      let _s = 20261110;
+      function rand() { _s = (_s * 1664525 + 1013904223) >>> 0; return _s / 4294967296; }
+      const rnd = (a, b) => a + rand() * (b - a);
+      const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+      const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+      const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+      const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const LIGHT = norm([-0.35, 0.55, 0.78]);
+
+      const PTS = [], HAIR = [], CONN = [], DUST = [];
+      const surfSamples = [];
+      function put(arr, p, c, v, seed, flag) {
+        arr.push(p[0], p[1], p[2], c[0], c[1], c[2], v[0], v[1], v[2], seed, flag);
+      }
+
+      function frame(center, axis) {
+        const Z = norm(axis);
+        let X = cross([0, 1, 0], Z); if (Math.hypot(...X) < 1e-3) X = [1, 0, 0]; X = norm(X);
+        const Y = cross(Z, X);
+        return {
+          pt: p => [center[0] + X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2], center[1] + X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2], center[2] + X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]],
+          dir: p => [X[0] * p[0] + Y[0] * p[1] + Z[0] * p[2], X[1] * p[0] + Y[1] * p[1] + Z[1] * p[2], X[2] * p[0] + Y[2] * p[1] + Z[2] * p[2]],
+        };
+      }
+
+      function petalSurface(o) {
+        const N = 120, R = new Float32Array(N + 1), Zt = new Float32Array(N + 1), PH = new Float32Array(N + 1);
+        let r = 0.03 * o.L, z = 0;
+        for (let i = 0; i <= N; i++) {
+          const u = i / N, ph = o.phi0 + o.a1 * u + o.a2 * u * u * u;
+          R[i] = r; Zt[i] = z; PH[i] = ph;
+          r += Math.sin(ph) * o.L / N; z += Math.cos(ph) * o.L / N;
+        }
+        const ca = Math.cos(o.az), sa = Math.sin(o.az);
+        const width = u => o.W * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u, 0, 1), 0.78)), 0.72);
+        function pos(u, v) {
+          const uc = clamp(u, 0, 1), f = uc * N, i = Math.min(N - 1, f | 0), t = f - i;
+          const rr = R[i] + (R[i + 1] - R[i]) * t, zz = Zt[i] + (Zt[i + 1] - Zt[i]) * t, ph = PH[i] + (PH[i + 1] - PH[i]) * t;
+          const w = width(uc);
+          const nr = -Math.cos(ph), nz = Math.sin(ph);
+          const tw = o.tw * uc, ct = Math.cos(tw), st = Math.sin(tw);
+          const off = w * (-o.k * v * v
+            + o.ruf * Math.sin(uc * o.fr + o.ph + v * 1.3) * v * v * smooth(0.15, 0.6, uc)
+            + o.ruf * 0.5 * Math.sin(uc * o.fr * 2.3 + o.ph * 2 - v * 2.0) * Math.abs(v) * v * v * uc
+            - 0.10 * Math.exp(-(v * v) / 0.02));
+          const sv = v * w;
+          const sideAmt = sv * ct - off * st, nAmt = sv * st + off * ct;
+          const rad = rr + nr * nAmt, zloc = zz + nz * nAmt, tang = sideAmt + o.bend * uc * uc * o.L;
+          return [ca * rad - sa * tang, sa * rad + ca * tang, zloc];
+        }
+        function inner(u) { const i = Math.round(clamp(u, 0, 1) * N), ph = PH[i]; return [-Math.cos(ph) * ca, -Math.cos(ph) * sa, Math.sin(ph)]; }
+        return { pos, width, inner };
+      }
+
+      const C = {
+        crimson: [0.82, 0.07, 0.27], pink: [0.95, 0.33, 0.52], pale: [1.0, 0.86, 0.91], deep: [0.46, 0.01, 0.14],
+        nectar: [0.90, 0.82, 0.22], backPink: [0.80, 0.42, 0.55], backGreen: [0.66, 0.70, 0.34],
+        wiltY: [0.88, 0.76, 0.26], wiltP: [0.74, 0.40, 0.50], leafD: [0.10, 0.26, 0.08], leafL: [0.32, 0.52, 0.18],
+      };
+
+      const DENSITY = 0.55;
+
+      function addPetal(fr, o, mode, nPts, nHair) {
+        nPts = Math.floor(nPts * DENSITY);
+        nHair = Math.floor(nHair * DENSITY);
+        const S = petalSurface(o);
+        const spots = [];
+        if (mode !== 'leaf') for (let i = 0; i < (mode === 'lily' ? 95 : 35); i++)
+          spots.push([0.07 + 0.62 * Math.pow(rand(), 1.25), rnd(-0.8, 0.8), rnd(0.004, 0.011) * o.L]);
+        for (let i = 0; i < nPts; i++) {
+          const u = Math.pow(rand(), 0.85), v = rnd(-1, 1), av = Math.abs(v);
+          const P = S.pos(u, v), e = 0.004;
+          const Pu = S.pos(u + e, v), Pv = S.pos(u, v + e);
+          let nl = norm(cross([Pu[0] - P[0], Pu[1] - P[1], Pu[2] - P[2]], [Pv[0] - P[0], Pv[1] - P[1], Pv[2] - P[2]]));
+          const ni = S.inner(u); if (nl[0] * ni[0] + nl[1] * ni[1] + nl[2] * ni[2] < 0) nl = [-nl[0], -nl[1], -nl[2]];
+          let n = fr.dir(nl);
+          const W = fr.pt(P);
+          let front = n[2] > 0; if (!front) n = [-n[0], -n[1], -n[2]];
+          let c;
+          if (mode === 'leaf') {
+            c = mix3(C.leafD, C.leafL, 0.25 + 0.5 * rand() * u); if (av < 0.06) c = mix3(c, C.leafL, 0.6);
+          } else if (mode === 'wilt') {
+            c = mix3(C.wiltY, C.wiltP, smooth(0.25, 0.9, av) * 0.8 + 0.15 * Math.sin(u * 9 + v * 3));
+            c = mix3(c, C.pale, smooth(0.86, 1, av) * 0.8);
+          } else if (front) {
+            c = mix3(C.crimson, C.pink, smooth(0.3, 0.85, av));
+            if (av < 0.12 && u > 0.25) c = mix3(c, C.deep, 0.35 * (1 - av / 0.12));
+            c = mix3(c, C.pale, Math.max(smooth(0.8, 1.0, av), smooth(0.86, 1, u) * 0.6));
+            const nect = (1 - smooth(0.12, 0.5, u)) * (1 - smooth(0.08, 0.3 + 0.2 * (1 - u), av));
+            c = mix3(c, C.nectar, nect);
+          } else {
+            c = mix3(C.backPink, C.backGreen, (1 - smooth(0.0, 0.35, av)) * 0.75);
+            c = mix3(c, C.pale, smooth(0.8, 1, av) * 0.7);
+          }
+          if (mode !== 'leaf' && (front || mode === 'wilt')) {
+            const w = S.width(u);
+            for (let s = 0; s < spots.length; s++) {
+              const sp = spots[s], du = (u - sp[0]) * o.L, dv = (v - sp[1]) * w;
+              if (du * du * 0.5 + dv * dv < sp[2] * sp[2]) { c = mix3(c, C.deep, mode === 'lily' ? 0.9 : 0.5); break; }
+            }
+          }
+          const diff = Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+          let sh = (0.36 + 0.8 * diff) * (0.55 + 0.45 * smooth(0, 0.3, u)) * (0.84 + 0.3 * rand());
+          if (rand() < 0.04) sh *= 1.5;
+          c = [Math.min(1, c[0] * sh), Math.min(1, c[1] * sh), Math.min(1, c[2] * sh)];
+          put(PTS, W, c, [0, 0, 0], rand(), 0);
+          if (i % 14 === 0) surfSamples.push(W);
+        }
+        for (let i = 0; i < nHair; i++) {
+          const u = 0.06 + 0.94 * Math.pow(rand(), 0.8), v = rand() < 0.5 ? -1 : 1;
+          const P = S.pos(u, v), Q = S.pos(Math.min(1.02, u + 0.03 * rnd(-1, 2)), v * 1.3);
+          let d = norm([Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]]);
+          d = norm([d[0] + rnd(-.45, .45), d[1] + rnd(-.45, .45), d[2] + rnd(-.45, .45)]);
+          const len = o.L * rnd(0.025, 0.075) * (rand() < 0.08 ? 2.2 : 1) * (mode === 'leaf' ? 0.6 : 1);
+          const W = fr.pt(P), V = fr.dir(d).map(x => x * len);
+          const base = mode === 'leaf' ? [0.45, 0.6, 0.3] : mode === 'wilt' ? [0.95, 0.88, 0.6] : [0.97, 0.8, 0.86];
+          const tip = mode === 'leaf' ? [0.7, 0.8, 0.55] : [1, 0.95, 0.96];
+          const seed = rand();
+          put(HAIR, W, base, V, seed, 0); put(HAIR, W, tip, V, seed, 1);
+        }
+      }
+
+      function petalOpts(L, az, inner, droop) {
+        return {
+          L: L * rnd(0.9, 1.06), W: L * (inner ? rnd(0.2, 0.235) : rnd(0.15, 0.18)), az,
+          phi0: droop ? rnd(0.05, 0.25) : rnd(0.7, 0.9),
+          a1: droop ? rnd(0.3, 0.7) : rnd(0.9, 1.25),
+          a2: droop ? rnd(0.2, 1.2) : rnd(1.2, 2.3),
+          tw: rnd(-1.0, 1.0), bend: rnd(-0.18, 0.18), k: rnd(0.22, 0.4),
+          ruf: rnd(0.16, 0.3), fr: rnd(16, 26), ph: rnd(0, TAU),
+        };
+      }
+
+      function addStamens(fr, L) {
+        const base = rnd(0, TAU);
+        for (let i = 0; i < 7; i++) {
+          const pist = i === 6, a = pist ? rnd(0, TAU) : base + i * TAU / 6 + rnd(-.25, .25);
+          const len = L * (pist ? 0.78 : rnd(0.55, 0.68)), spread = pist ? 0.12 : rnd(0.28, 0.42);
+          const ca = Math.cos(a), sa = Math.sin(a);
+          const at = t => { const r = spread * len * t * t, z = len * t * (1 - 0.15 * t); return [ca * r, sa * r, z]; };
+          for (let k = 0; k < Math.floor(420 * DENSITY); k++) {
+            const t = rand(), p = at(t), j = 0.007 * L;
+            const c = pist ? [0.72, 0.8, 0.42] : mix3([0.80, 0.86, 0.36], [0.97, 0.80, 0.2], t);
+            const sh = rnd(0.7, 1.15);
+            put(PTS, fr.pt([p[0] + rnd(-j, j), p[1] + rnd(-j, j), p[2] + rnd(-j, j)]), c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+          }
+          const tip = at(1), t0 = at(0.96), ax = norm([tip[0] - t0[0], tip[1] - t0[1], tip[2] - t0[2]]);
+          const side = norm(cross(ax, [ca, sa, 0.3]));
+          for (let k = 0; k < Math.floor((pist ? 130 : 320) * DENSITY); k++) {
+            const s = rnd(-1, 1), th = rnd(0, TAU), rr = (pist ? 0.022 : 0.02) * L * Math.sqrt(1 - s * s);
+            const along = pist ? ax : side, o2 = cross(along, pist ? side : ax), hl = (pist ? 0.02 : 0.075) * L;
+            const p = [0, 1, 2].map(q => tip[q] + along[q] * s * hl + (o2[q] * Math.cos(th) + (pist ? side[q] : ax[q]) * Math.sin(th)) * rr);
+            const c = pist ? [0.45, 0.5, 0.22] : mix3([0.55, 0.2, 0.05], [0.9, 0.5, 0.15], rand());
+            put(PTS, fr.pt(p), c, [0, 0, 0], rand(), 0);
+          }
+        }
+      }
+
+      function addLily(center, axis, L, opts = {}) {
+        const fr = frame(center, axis), base = rnd(0, TAU), droop = !!opts.wilt;
+        const n = opts.n || 12000;
+        for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) {
+          const az = base + i * TAU / 3 + (k ? TAU / 6 : 0) + rnd(-.12, .12);
+          addPetal(fr, petalOpts(L, az, k === 1, droop), droop ? 'wilt' : 'lily', k ? n : n * 0.8 | 0, droop ? 320 : 560);
+        }
+        if (!droop) addStamens(fr, L);
+      }
+
+      function addLeaf(origin, axis, az, L) {
+        const fr = frame(origin, axis);
+        addPetal(fr, { L, W: L * 0.13, az, phi0: rnd(0.9, 1.3), a1: rnd(0.2, 0.6), a2: rnd(0, 0.5), tw: rnd(-.5, .5), bend: rnd(-.1, .1), k: 0.5, ruf: 0.05, fr: 9, ph: rnd(0, TAU) }, 'leaf', 5200, 120);
+      }
+
+      function addBud(center, axis, L) {
+        const fr = frame(center, axis);
+        for (let i = 0; i < Math.floor(7200 * DENSITY); i++) {
+          const s = rand(), th = rnd(0, TAU), rib = Math.cos(3 * th);
+          const rad = 0.17 * L * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.72)), 0.8) * (1 + 0.1 * rib);
+          const p = fr.pt([rad * Math.cos(th), rad * Math.sin(th), s * L]);
+          let n = fr.dir(norm([Math.cos(th), Math.sin(th), 0.25 - s * 0.5])); if (n[2] < 0) n = n.map(x => -x);
+          let c = mix3([0.28, 0.46, 0.14], [0.88, 0.84, 0.3], smooth(0.05, 0.55, s));
+          if (rib < -0.75) c = mix3(c, [0.3, 0.4, 0.1], 0.6);
+          const sh = (0.3 + 0.8 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2])) * rnd(0.85, 1.15);
+          put(PTS, p, c.map(x => Math.min(1, x * sh)), [0, 0, 0], rand(), 0);
+          if (i % 14 === 0) surfSamples.push(p);
+        }
+      }
+
+      function addStem(a, ctrl, b, rad) {
+        for (let i = 0; i < Math.floor(3200 * DENSITY); i++) {
+          const t = rand(), m = 1 - t, th = rnd(0, TAU);
+          const c = [0, 1, 2].map(q => m * m * a[q] + 2 * m * t * ctrl[q] + t * t * b[q]);
+          const n = [Math.cos(th), 0, Math.sin(th)];
+          const p = [c[0] + n[0] * rad, c[1], c[2] + n[2] * rad];
+          const sh = (0.25 + 0.75 * Math.max(0, n[0] * LIGHT[0] + Math.abs(n[2]) * LIGHT[2])) * rnd(0.8, 1.15);
+          put(PTS, p, [0.22 * sh, 0.42 * sh, 0.13 * sh], [0, 0, 0], rand(), 0);
+          if (i % 40 === 0) surfSamples.push(p);
+        }
+      }
+
+      const root = [0.12, -2.5, -0.35];
+      const F = [
+        { c: [-0.52, 0.80, 0.00], a: [-0.72, 0.28, 0.63], L: 1.15 },
+        { c: [0.52, 0.18, 0.28], a: [0.30, 0.02, 0.95], L: 1.2 },
+        { c: [-0.60, -0.85, 0.12], a: [-0.42, -0.5, 0.75], L: 1.18 },
+      ];
+      const wilt = { c: [0.78, -0.8, -0.1], a: [0.22, -0.95, 0.2], L: 0.95 };
+      const bud = { c: [0.34, 1.2, -0.3], a: [0.25, 0.95, 0.15], L: 0.72 };
+      for (const f of [...F, wilt, bud]) {
+        const ax = norm(f.a), back = [f.c[0] - ax[0] * 0.7, f.c[1] - ax[1] * 0.7 - 0.3, f.c[2] - ax[2] * 0.7];
+        addStem(f.c, back, root, 0.032);
+      }
+      addLeaf([0.05, 0.75, -0.3], [0.2, 0.9, 0.3], 0.3, 0.9);
+      addLeaf([0.1, -0.2, -0.3], [-0.1, 0.9, 0.3], 2.6, 0.85);
+      addLeaf([0.2, -0.5, -0.35], [0.5, 0.7, 0.3], 0.0, 0.95);
+      addLeaf([0.1, -1.4, -0.3], [-0.5, 0.6, 0.4], 3.3, 0.8);
+      addLeaf([0.55, 0.9, -0.4], [0.6, 0.6, 0.2], 0.4, 0.7);
+      addBud(bud.c, bud.a, bud.L);
+      addLily(wilt.c, wilt.a, wilt.L, { wilt: true, n: 7500 });
+      for (const f of F) addLily(f.c, f.a, f.L);
+
+      const bins = new Map(), bh = 0.022;
+      surfSamples.forEach((p, i) => { const k = Math.floor(p[1] / bh); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(i); });
+      let made = 0, guard = 0;
+      while (made < 3000 && guard++ < 120000) {
+        const a = surfSamples[rand() * surfSamples.length | 0];
+        const row = bins.get(Math.floor(a[1] / bh) + (rand() * 3 | 0) - 1); if (!row) continue;
+        const b = surfSamples[row[rand() * row.length | 0]], dx = Math.abs(a[0] - b[0]);
+        if (dx < 0.25 || dx > 1.3) continue;
+        const z = Math.min(a[2], b[2]) - rnd(0.2, 0.5), g = rnd(0.3, 0.9);
+        const col = [g, g * 0.95, g * 0.93];
+        put(CONN, [a[0], a[1], z], col, [0, 0, 0], rand(), 0);
+        put(CONN, [b[0], b[1], z], col, [0, 0, 0], rand(), 0);
+        made++;
+      }
+
+      for (let i = 0; i < 160; i++) {
+        const p = [rnd(-2.2, 2.2), rnd(-2.6, 2.4), rnd(-1.4, 1.4)];
+        const warm = rand() < 0.65;
+        const col = warm ? [1.0, rnd(0.75, 0.92), rnd(0.45, 0.68)] : [1.0, rnd(0.65, 0.8), rnd(0.85, 0.95)];
+        put(DUST, p, col, [rnd(-0.08, 0.08), rnd(0.08, 0.22), rnd(-0.05, 0.05)], rand(), 2);
+      }
+
+      const VS = `
+        attribute vec3 aPos, aCol, aVec; attribute vec2 aSF;
+        uniform mat3 uR;
+        uniform float uT, uF, uAsp, uPs, uAlpha, uBias, uHair, uBloom, uIsLine, uMode;
+        varying vec4 vC;
+        varying float vRound;
+        vec3 flow(vec3 p, float t){
+          return vec3(
+            sin(p.y*1.9 + t*0.55) + 0.6*sin(p.z*3.1 + p.x*1.3 + t*0.37),
+            sin(p.x*2.2 + t*0.47 + 1.7) + 0.6*sin(p.z*2.7 - t*0.41 + p.y*0.9),
+            sin(p.x*2.9 + p.y*1.1 + t*0.43) + 0.6*sin(p.y*2.5 - t*0.52));
+        }
+        void main(){
+          float s = aSF.x, tip = aSF.y;
+          vec3 p = aPos;
+          vec3 col = aCol;
+          if (uMode > 0.5 && uMode < 1.5) {
+            float lum = dot(col, vec3(0.299, 0.587, 0.114));
+            vec3 pearl = mix(vec3(0.62, 0.72, 0.88), vec3(1.0, 0.97, 0.92), smoothstep(0.1, 0.85, lum));
+            col = mix(col, pearl, smoothstep(0.05, 0.35, col.r - col.g));
+          } else if (uMode >= 1.5) {
+            col = vec3(min(1.0, col.r * 1.12), min(1.0, col.g * 1.08 + col.r * 0.14), min(1.0, col.b * 0.92 + col.r * 0.08));
+          }
+          if (tip > 1.5) {
+            float t = uT * (0.4 + s * 0.6);
+            p += aVec * sin(t + s * 6.2831);
+            p.y = mod(p.y + 2.6 + uT * 0.14 * (0.5 + s), 5.0) - 2.6;
+            p.x += sin(uT * 0.4 + s * 30.0) * 0.25;
+            float twinkle = 0.35 + 0.65 * sin(uT * 2.2 + s * 50.0);
+            vec3 q = uR * p;
+            float w = 6.0 - q.z;
+            gl_Position = vec4(q.x * uF / uAsp, (q.y + 0.22) * uF, (-q.z * 0.15) * w, w);
+            gl_PointSize = uPs * (2.6 + 2.2 * s) * 6.0 / w;
+            vC = vec4(col, uAlpha * twinkle * uBloom);
+            vRound = 1.0;
+            return;
+          }
+          float scatter = (1.0 - uBloom);
+          scatter = scatter * scatter;
+          if (scatter > 0.001) {
+            float ang = scatter * 2.2 * (s - 0.5) * 6.2831;
+            float ca = cos(ang), sa = sin(ang);
+            vec3 sp = vec3(p.x * ca - p.z * sa, p.y, p.x * sa + p.z * ca);
+            vec3 burst = vec3(sin(s * 91.7), cos(s * 57.3), sin(s * 33.1)) * (1.8 + s * 2.2);
+            p = mix(p, sp + burst, scatter);
+          }
+          p += 0.045 * flow(p, uT);
+          p += 0.012 * flow(p * 3.7 + 4.0, uT * 1.9);
+          vec3 hv = aVec * uHair * (0.7 + 0.5 * sin(uT * 1.4 + s * 40.0));
+          p += tip * hv;
+          vec3 q = uR * p;
+          float w = 6.0 - q.z;
+          gl_Position = vec4(q.x * uF / uAsp, (q.y + 0.22) * uF, (-q.z * 0.15 - uBias) * w, w);
+          gl_PointSize = uPs * 6.0 / w;
+          vC = vec4(col, uAlpha * (1.0 - 0.45 * tip) * mix(0.25, 1.0, uBloom));
+          vRound = uIsLine > 0.5 ? 0.0 : 1.0;
+        }`;
+
+      const FS = `
+        precision mediump float;
+        varying vec4 vC;
+        varying float vRound;
+        void main(){
+          if (vRound > 0.5) {
+            vec2 c = gl_PointCoord - 0.5;
+            float d = dot(c, c);
+            if (d > 0.25) discard;
+            float glow = smoothstep(0.25, 0.02, d);
+            gl_FragColor = vec4(vC.rgb, vC.a * glow);
+          } else {
+            gl_FragColor = vC;
+          }
+        }`;
+
+      function sh(type, src) {
+        const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+        return s;
+      }
+      const prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog); gl.useProgram(prog);
+
+      const loc = {}; for (const n of ['aPos', 'aCol', 'aVec', 'aSF']) loc[n] = gl.getAttribLocation(prog, n);
+      const U = {}; for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uAlpha', 'uBias', 'uHair', 'uBloom', 'uIsLine', 'uMode']) U[n] = gl.getUniformLocation(prog, n);
+
+      function buf(arr) {
+        const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+        return { b, n: arr.length / 11 };
+      }
+      const B = { pts: buf(PTS), hair: buf(HAIR), conn: buf(CONN), dust: buf(DUST) };
+
+      function bind(o) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, o.b); const S = 44;
+        gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, S, 0);
+        gl.enableVertexAttribArray(loc.aCol); gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, S, 12);
+        gl.enableVertexAttribArray(loc.aVec); gl.vertexAttribPointer(loc.aVec, 3, gl.FLOAT, false, S, 24);
+        gl.enableVertexAttribArray(loc.aSF); gl.vertexAttribPointer(loc.aSF, 2, gl.FLOAT, false, S, 36);
+      }
+
+      let W = 0, H = 0, DPR = 1;
+      function resize() {
+        const rect = wrap.getBoundingClientRect();
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = rect.width || 340; H = rect.height || 360;
+        cv.width = W * DPR; cv.height = H * DPR;
+        gl.viewport(0, 0, cv.width, cv.height);
+      }
+      addEventListener('resize', resize); resize();
+
+      const rot = { x: 0, y: 0, tx: 0, ty: 0 };
+      let zoom = 1.0, tZoom = 1.0, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+
+      cv.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+      addEventListener('pointermove', e => {
+        if (!dragging) return;
+        rot.tx = clamp(rot.tx + (e.clientX - lastX) / W * 2.2, -0.95, 0.95);
+        rot.ty = clamp(rot.ty + (e.clientY - lastY) / H * 1.4, -0.55, 0.55);
+        lastX = e.clientX; lastY = e.clientY;
+      });
+      addEventListener('pointerup', () => { dragging = false; });
+
+      cv.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      }, { passive: true });
+      cv.addEventListener('touchmove', e => {
+        if (e.touches.length === 2) {
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          if (pinchDist > 0) tZoom = clamp(tZoom * (d / pinchDist), 0.72, 1.85);
+          pinchDist = d;
+        }
+      }, { passive: true });
+
+      let blooming = false, bloom = 0.0;
+      const intro = document.getElementById('lilyIntro');
+      const controls = document.getElementById('lilyControls');
+      intro.addEventListener('click', () => {
+        blooming = true;
+        intro.classList.add('hide');
+        controls.classList.add('show');
+        spawnHearts(window.innerWidth / 2, 220, 10);
+      });
+
+      const themes = [
+        { name: 'Crimson', bg: [0.0, 0.0, 0.0], mode: 0.0 },
+        { name: 'Moonlit', bg: [0.02, 0.03, 0.07], mode: 1.0 },
+        { name: 'Blush',   bg: [0.05, 0.015, 0.03], mode: 2.0 },
+      ];
+      let themeIdx = 0;
+      document.getElementById('themeBtn').addEventListener('click', e => {
+        themeIdx = (themeIdx + 1) % themes.length;
+        e.target.textContent = 'Color: ' + themes[themeIdx].name;
+      });
+
+      document.getElementById('saveBtn').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = 'for-my-pakhi-lily.png';
+        link.href = cv.toDataURL('image/png');
+        link.click();
+      });
+
+      let t = 0, last = performance.now();
+      function frameLoop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        t += dt;
+        if (blooming && bloom < 1.0) bloom = Math.min(1.0, bloom + dt * 0.42);
+        const easedBloom = bloom * bloom * (3 - 2 * bloom);
+
+        rot.x += (rot.tx - rot.x) * 0.06;
+        rot.y += (rot.ty - rot.y) * 0.06;
+        zoom += (tZoom - zoom) * 0.08;
+
+        const ay = Math.sin(t * 0.23) * 0.10 + rot.x;
+        const ax = Math.sin(t * 0.17 + 1) * 0.04 + rot.y;
+        const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+        const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+        const asp = cv.width / (cv.height || 1);
+        const th = themes[themeIdx];
+
+        gl.depthMask(true);
+        gl.clearColor(th.bg[0], th.bg[1], th.bg[2], 1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+
+        gl.uniformMatrix3fv(U.uR, false, R);
+        gl.uniform1f(U.uT, t);
+        gl.uniform1f(U.uAsp, asp);
+        gl.uniform1f(U.uF, Math.min(6 / 2.1, 6 * asp / 1.9) * zoom);
+        gl.uniform1f(U.uPs, Math.max(2.0, Math.min(cv.height, cv.width * 1.2) / 560 * 2.8) * Math.pow(zoom, 0.4));
+        gl.uniform1f(U.uHair, 1.0 + 0.45 * Math.sin(t * 0.55));
+        gl.uniform1f(U.uBloom, easedBloom);
+        gl.uniform1f(U.uMode, th.mode);
+
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(true);
+        gl.uniform1f(U.uIsLine, 0.0);
+        gl.uniform1f(U.uAlpha, 1.0);
+        gl.uniform1f(U.uBias, 0.0);
+        bind(B.pts); gl.drawArrays(gl.POINTS, 0, B.pts.n);
+
+        gl.depthMask(false);
+        gl.uniform1f(U.uIsLine, 1.0);
+        gl.uniform1f(U.uAlpha, 0.2 * easedBloom);
+        bind(B.conn); gl.drawArrays(gl.LINES, 0, B.conn.n);
+        gl.uniform1f(U.uAlpha, 0.7 * easedBloom);
+        gl.uniform1f(U.uBias, 0.004);
+        bind(B.hair); gl.drawArrays(gl.LINES, 0, B.hair.n);
+
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.uniform1f(U.uIsLine, 0.0);
+        gl.uniform1f(U.uBias, 0.0);
+        gl.uniform1f(U.uAlpha, 0.65);
+        bind(B.dust); gl.drawArrays(gl.POINTS, 0, B.dust.n);
+
+        requestAnimationFrame(frameLoop);
+      }
+      requestAnimationFrame(frameLoop);
+    })();
+
+    // =========================================
+    // 2. PARTICLES, CARE TIPS & TEDDY HUG ROOM
+    // =========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      createParticles();
+      renderTeddyGrid();
+    });
+
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 5 + 3;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.animationDuration = (Math.random() * 10 + 10) + 's';
+        p.style.animationDelay = (Math.random() * 8) + 's';
+        container.appendChild(p);
+      }
+    }
+
+    function toggleCare(el) {
+      const isActive = el.classList.contains('active');
+      document.querySelectorAll('.care-item').forEach(item => {
+        item.classList.remove('active');
+        item.querySelector('.care-header span:last-child').textContent = '+';
+      });
+      if (!isActive) {
+        el.classList.add('active');
+        el.querySelector('.care-header span:last-child').textContent = '−';
+      }
+    }
+
+    let hugCount = 0;
+
+    function teddyPairSVG(opts = {}) {
+      const c1 = opts.c1 || '#c98a63';
+      const c1d = opts.c1d || '#9e6240';
+      const c2 = opts.c2 || '#f6dfd6';
+      const c2d = opts.c2d || '#dfc0b5';
+      const mode = opts.mode || 'squeeze';
+
+      const animClass = mode === 'rock' ? 'rock-both' : mode === 'bounce' ? 'bounce-hug' : '';
+      const blanket = opts.blanket
+        ? `<path d="M22 106 Q80 86 138 106 L142 138 Q80 148 18 138 Z" fill="#f6b8c8" opacity="0.88"/>
+           <path d="M22 106 Q80 86 138 106" stroke="#f3d299" stroke-width="3" fill="none"/>`
+        : '';
+      const heartTop = opts.heart
+        ? `<path d="M80 28 C80 20 68 18 68 27 C68 34 80 41 80 41 C80 41 92 34 92 27 C92 18 80 20 80 28 Z" fill="#f6b8c8">
+             <animateTransform attributeName="transform" type="scale" values="1;1.18;1" additive="sum" dur="1.1s" repeatCount="indefinite" />
+           </path>`
+        : '';
+      const patArm = opts.pat
+        ? `<g class="pat-hand">
+             <ellipse cx="95" cy="88" rx="11" ry="8" fill="${c1}" stroke="${c1d}" stroke-width="1.5"/>
+           </g>`
+        : `<ellipse class="arm-wrap" cx="80" cy="96" rx="22" ry="9" fill="${c1}" stroke="${c1d}" stroke-width="1.5"/>`;
+
+      return `
+      <svg viewBox="0 0 160 150" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="80" cy="136" rx="52" ry="9" fill="rgba(0,0,0,0.28)"/>
+        ${heartTop}
+        <g class="${animClass}">
+          <g class="pair-left">
+            <circle cx="44" cy="48" r="10" fill="${c1}"/>
+            <circle cx="44" cy="48" r="5" fill="#f6c7b6"/>
+            <circle cx="72" cy="48" r="10" fill="${c1}"/>
+            <circle cx="72" cy="48" r="5" fill="#f6c7b6"/>
+            <ellipse cx="58" cy="100" rx="23" ry="28" fill="${c1}"/>
+            <ellipse cx="58" cy="104" rx="13" ry="16" fill="#f3dccd"/>
+            <circle cx="58" cy="64" r="22" fill="${c1}"/>
+            <ellipse cx="64" cy="70" rx="9" ry="7" fill="#f3dccd"/>
+            <circle cx="67" cy="68" r="2.6" fill="#3a2318"/>
+            <path d="M62 62 Q65 59 68 62" stroke="#3a2318" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="52" cy="68" r="3.5" fill="#f6a6b8" opacity="0.55"/>
+          </g>
+          <g class="pair-right">
+            <circle cx="88" cy="48" r="10" fill="${c2}"/>
+            <circle cx="88" cy="48" r="5" fill="#f6b8c8"/>
+            <circle cx="116" cy="48" r="10" fill="${c2}"/>
+            <circle cx="116" cy="48" r="5" fill="#f6b8c8"/>
+            <ellipse cx="102" cy="100" rx="23" ry="28" fill="${c2}"/>
+            <ellipse cx="102" cy="104" rx="13" ry="16" fill="#fff5f2"/>
+            <circle cx="102" cy="64" r="22" fill="${c2}"/>
+            <ellipse cx="96" cy="70" rx="9" ry="7" fill="#fff5f2"/>
+            <circle cx="93" cy="68" r="2.6" fill="#4a312c"/>
+            <path d="M92 62 Q95 59 98 62" stroke="#4a312c" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="108" cy="68" r="3.5" fill="#f6a6b8" opacity="0.65"/>
+          </g>
+          ${patArm}
+          ${blanket}
+        </g>
+      </svg>`;
+    }
+
+    const HUG_TYPES = [
+      {
+        title: "Tight Squeeze Hug",
+        sub: "Shob kosto chepe dhorar jonno",
+        msg: "Ekdom shokto kore joriye dhorlam amar Pakhi-ke… joto bhari lagche, shob ekhon ektu halka hoye jak. 🤍",
+        opts: { c1: '#c98a63', c1d: '#9e6240', c2: '#f6dfd6', c2d: '#dfc0b5', heart: true, mode: 'squeeze' }
+      },
+      {
+        title: "Head-Pat Comfort Hug",
+        sub: "Mathay hat buliye ador",
+        msg: "Shhh… kichu bhabar dorkar nei, Puttu. Amar hat-ta tomar mathay ache, ekhon shudhu chokh bondho koro ar aram koro. 🌙",
+        opts: { c1: '#b87d5b', c1d: '#8c5a3e', c2: '#fbe8e1', c2d: '#dfc0b5', pat: true, mode: 'rock' }
+      },
+      {
+        title: "Warm Blanket Hug",
+        sub: "Shiter rate ushno chador",
+        msg: "Ei norom blanket-ta joriye tomar pashe shuye achi… ekdom ghumiye poro, amar Moyna pakhi. ✨",
+        opts: { c1: '#a68270', c1d: '#7a5c4e', c2: '#f8e6ec', c2d: '#dbbfc9', blanket: true, heart: true, mode: 'rock' }
+      },
+      {
+        title: "Long Quiet Hug",
+        sub: "Kono kotha chara shudhu pashe thaka",
+        msg: "Aaj ar kono kotha nei, Moon. Shudhu onek-khon dhore chupchap joriye dhore rakhlam—tumi ekdom eka noyo. 🌸",
+        opts: { c1: '#d4a373', c1d: '#a67a4e', c2: '#fefae0', c2d: '#e0d9b8', mode: 'rock' }
+      },
+      {
+        title: "Happy Healing Hug",
+        sub: "Smile ar energy phire anar jonno",
+        msg: "Ektu haste hobe na jodi ichhe na kore… kintu kal shokale uthe dekho tomar energy abar phire ashbe! Get well soon, cutie. 🧸💛",
+        opts: { c1: '#c68b7a', c1d: '#9c6758', c2: '#f9e3dc', c2d: '#dbbfb6', heart: true, mode: 'bounce' }
+      },
+      {
+        title: "Forehead Kiss & Hug",
+        sub: "Khub jotno ar bhalobasha",
+        msg: "Kopal-e ekta khub shanto chumu ar ekta ushno hug amar Moon-er jonno… shob bhalo hoye jabe, Pakhi. 🤍🌙",
+        opts: { c1: '#b07b6b', c1d: '#85584b', c2: '#f7dde6', c2d: '#d9b8c3', heart: true, mode: 'squeeze' }
+      }
+    ];
+
+    function renderTeddyGrid() {
+      const grid = document.getElementById('teddyGrid');
+      grid.innerHTML = HUG_TYPES.map((h, i) => `
+        <div class="teddy-card" onclick="triggerHug(${i}, event)">
+          <div class="t-body" style="animation-delay:${i * 0.25}s">
+            ${teddyPairSVG(h.opts)}
+          </div>
+          <div class="t-title">${h.title}</div>
+          <div class="t-sub">${h.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function openHugPage() {
+      document.getElementById('hugPage').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      spawnHearts(window.innerWidth / 2, window.innerHeight / 2, 10);
+    }
+
+    function closeHugPage() {
+      document.getElementById('hugPage').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function triggerHug(index, ev) {
+      const h = HUG_TYPES[index];
+      hugCount++;
+      document.getElementById('hugCounter').textContent = `Hugs received: ${hugCount} 🤍`;
+      document.getElementById('modalStage').innerHTML = teddyPairSVG(h.opts);
+      document.getElementById('modalTitle').textContent = h.title;
+      document.getElementById('modalMsg').textContent = h.msg;
+      document.getElementById('hugModal').classList.add('show');
+
+      const x = ev ? ev.clientX : window.innerWidth / 2;
+      const y = ev ? ev.clientY : window.innerHeight / 2;
+      spawnHearts(x, y, 14);
+    }
+
+    function closeModal() {
+      document.getElementById('hugModal').classList.remove('show');
+    }
+
+    function spawnHearts(x, y, count) {
+      const emojis = ['🤍', '🌸', '🧸', '✨', '💗'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'heart-burst';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 60 + Math.random() * 110;
+        el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--dy', (Math.sin(angle) * dist - 60) + 'px');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1850);
+      }
+    }
+
+    // Soft calm Web Audio chords
+    let audioCtx = null;
+    let isPlaying = false;
+    let padInterval = null;
+
+    function toggleCalmAudio() {
+      const label = document.getElementById('soundLabel');
+      const icon = document.getElementById('soundIcon');
+
+      if (!isPlaying) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isPlaying = true;
+        icon.textContent = '🔊';
+        label.textContent = 'Soft calm sound playing…';
+        playSoftChord();
+        padInterval = setInterval(playSoftChord, 4500);
+      } else {
+        isPlaying = false;
+        icon.textContent = '🔈';
+        label.textContent = 'Tap for soft soothing sound';
+        clearInterval(padInterval);
+      }
+    }
+
+    function playSoftChord() {
+      if (!isPlaying || !audioCtx) return;
+      const notes = [261.63, 329.63, 392.00, 493.88];
+      const now = audioCtx.currentTime;
+      notes.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.25);
+        gain.gain.setValueAtTime(0.0001, now + idx * 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.025, now + idx * 0.25 + 1.2);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.25 + 4.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + idx * 0.25);
+        osc.stop(now + idx * 0.25 + 4.4);
+      });
+    }
+  </script>
+</body>
+</html>
